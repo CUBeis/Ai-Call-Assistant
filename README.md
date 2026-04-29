@@ -29,7 +29,7 @@ This project utilizes a powerful pipeline consisting of **Speech-to-Text (STT)**
 
 1. **Clone the repository:**
    ```bash
-   git clone <your-repo-url>
+   git clone https://github.com/CUBeis/Ai-Call-Assistant-.git
    cd ai_call_assistant
    ```
 
