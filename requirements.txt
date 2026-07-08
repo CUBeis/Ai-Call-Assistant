@@ -1,10 +1,8 @@
-streamlit
-openai-whisper
-torch
+pipecat-ai[webrtc,silero,whisper,runner]==1.5.0
+edge-tts
+av
 faiss-cpu
 sentence-transformers==3.0.1
-langchain
-langchain-core
-langchain-google-genai
-google-generativeai
 numpy
+pytest
+pytest-asyncio

@@ -1,4 +1,4 @@
-"""Central configuration for the AI Call Assistant."""
+"""Central configuration for the AI Call Assistant (voice edition)."""
 
 import os
 from pathlib import Path
@@ -13,12 +13,19 @@ FAISS_INDEX_PATH = INDEX_DIR / "kb.index"
 FAISS_METADATA_PATH = INDEX_DIR / "kb_meta.json"
 
 EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-WHISPER_MODEL_SIZE = "tiny"
-# Google Gemini: set GOOGLE_API_KEY or GEMINI_API_KEY (do not commit keys).
-# Use a current model id (see https://ai.google.dev/gemini-api/docs/models ). Older ids like
-# gemini-1.5-flash often return 404 on v1beta; gemini-2.0-flash works for generateContent.
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
 
-TOP_K_RESULTS = 3
+# Speech-to-text: local faster-whisper via Pipecat. One of:
+# tiny | base | small | medium | large | large_v3_turbo | distil_large_v2
+WHISPER_MODEL_SIZE = os.getenv("WHISPER_MODEL_SIZE", "base")
+
+# LLM: NVIDIA NIM (OpenAI-compatible). Do not commit the key.
+NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "")
+NVIDIA_MODEL = os.getenv("NVIDIA_MODEL", "z-ai/glm-5.2")
+
+# Text-to-speech: free Microsoft edge-tts. Egyptian-Arabic voices:
+# ar-EG-SalmaNeural (female) | ar-EG-ShakirNeural (male)
+TTS_VOICE = os.getenv("TTS_VOICE", "ar-EG-SalmaNeural")
+
+TOP_K_RESULTS = int(os.getenv("TOP_K_RESULTS", "3"))
 MAX_HISTORY_TURNS = 4
 LOG_FILE_PATH = LOG_DIR / "assistant.log"
