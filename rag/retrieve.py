@@ -6,7 +6,7 @@ from typing import Any
 
 import numpy as np
 
-from config import TOP_K_RESULTS
+from config import EMBEDDING_QUERY_PREFIX, TOP_K_RESULTS
 from rag.vector_store import get_embedding_model, load_index_and_metadata
 
 
@@ -14,7 +14,10 @@ def retrieve_solutions(issue_text: str, top_k: int = TOP_K_RESULTS) -> list[dict
     index, metadata = load_index_and_metadata()
     model = get_embedding_model()
 
-    query_vector = model.encode([issue_text], convert_to_numpy=True, normalize_embeddings=True)
+    # e5 models expect a "query: " prefix on search queries.
+    query_vector = model.encode(
+        [f"{EMBEDDING_QUERY_PREFIX}{issue_text}"], convert_to_numpy=True, normalize_embeddings=True
+    )
     query_vector = np.asarray(query_vector, dtype="float32")
 
     scores, indices = index.search(query_vector, top_k)

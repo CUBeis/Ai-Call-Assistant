@@ -13,6 +13,7 @@ from sentence_transformers import SentenceTransformer
 
 from config import (
     EMBEDDING_MODEL_NAME,
+    EMBEDDING_PASSAGE_PREFIX,
     FAISS_INDEX_PATH,
     FAISS_METADATA_PATH,
     INDEX_DIR,
@@ -43,7 +44,13 @@ def build_and_save_index(knowledge_base: list[dict[str, Any]]) -> None:
     model = get_embedding_model()
 
     corpus = [_kb_entry_to_text(item) for item in knowledge_base]
-    vectors = model.encode(corpus, convert_to_numpy=True, normalize_embeddings=True)
+    # e5 models expect a "passage: " prefix on documents; store the clean text
+    # in metadata but embed the prefixed version.
+    vectors = model.encode(
+        [f"{EMBEDDING_PASSAGE_PREFIX}{text}" for text in corpus],
+        convert_to_numpy=True,
+        normalize_embeddings=True,
+    )
     vectors = np.asarray(vectors, dtype="float32")
 
     index = faiss.IndexFlatIP(vectors.shape[1])

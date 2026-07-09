@@ -20,7 +20,11 @@ KNOWLEDGE_BASE_PATH = DATA_DIR / "knowledge_base.json"
 FAISS_INDEX_PATH = INDEX_DIR / "kb.index"
 FAISS_METADATA_PATH = INDEX_DIR / "kb_meta.json"
 
-EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+# Multilingual retriever for Arabic KB search. e5 models need "query:"/"passage:"
+# prefixes; set both prefixes empty if you switch to a non-e5 model.
+EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME", "intfloat/multilingual-e5-base")
+EMBEDDING_QUERY_PREFIX = os.getenv("EMBEDDING_QUERY_PREFIX", "query: ")
+EMBEDDING_PASSAGE_PREFIX = os.getenv("EMBEDDING_PASSAGE_PREFIX", "passage: ")
 
 # Speech-to-text. If DEEPGRAM_API_KEY is set, the bot uses Deepgram (far better
 # Arabic, ~1s); otherwise it falls back to local faster-whisper on CPU (weak for
