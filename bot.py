@@ -1,0 +1,145 @@
+"""Real-time voice agent-assist bot (Pipecat + NVIDIA GLM-5.2 + edge-tts)."""
+
+from __future__ import annotations
+
+from dotenv import load_dotenv
+from loguru import logger
+
+from pipecat.audio.vad.silero import SileroVADAnalyzer
+from pipecat.frames.frames import LLMRunFrame
+from pipecat.pipeline.pipeline import Pipeline
+from pipecat.pipeline.worker import PipelineParams, PipelineWorker
+from pipecat.processors.aggregators.llm_context import LLMContext
+from pipecat.processors.aggregators.llm_response_universal import (
+    LLMContextAggregatorPair,
+    LLMUserAggregatorParams,
+)
+from pipecat.runner.types import RunnerArguments
+from pipecat.runner.utils import create_transport
+from pipecat.services.nvidia.llm import NvidiaLLMService
+from pipecat.services.whisper.stt import Model, WhisperSTTService
+from pipecat.transcriptions.language import Language
+from pipecat.transports.base_transport import BaseTransport, TransportParams
+from pipecat.workers.runner import WorkerRunner
+
+from config import (
+    NVIDIA_API_KEY,
+    NVIDIA_MODEL,
+    TOP_K_RESULTS,
+    TTS_VOICE,
+    WHISPER_MODEL_SIZE,
+)
+from pipecat_ext.edge_tts import EdgeTTSService
+from pipecat_ext.kb_processor import KBRetrievalProcessor
+from rag.ingest import ingest_knowledge_base
+from utils.helpers import setup_logging
+
+load_dotenv(override=True)
+
+SYSTEM_PROMPT = """
+أنت مساعد صوتي لموظف كول سنتر في فودافون مصر. الموظف بيقولك مشكلة العميل وانت بتساعده.
+كلامك هيتقري بصوت عالي، فخليه مختصر وطبيعي وبالعامية المصرية: من جملتين لأربع جمل قصيرة بس،
+من غير رموز ولا نقط ولا ترقيم.
+في كل رد:
+- قول أهم خطوة أو خطوتين لحل المشكلة.
+- بعدها قول بالظبط الجملة اللي الموظف يقولها للعميل.
+اعتمد على "الحلول الداخلية" المرفقة كمصدر أساسي. لو مفيش حل مطابق أو المعلومة ناقصة،
+اطلب من الموظف يوضّح تفاصيل أكتر بدل ما تخمّن.
+""".strip()
+
+
+def map_whisper_model(size: str) -> Model:
+    """Map a config string like 'base' to the Pipecat Whisper Model enum."""
+    try:
+        return Model[size.upper()]
+    except KeyError:
+        logger.warning(f"Unknown WHISPER_MODEL_SIZE '{size}', falling back to BASE")
+        return Model.BASE
+
+
+# Deferred so transport params are built only when the transport is selected at runtime.
+transport_params = {
+    "webrtc": lambda: TransportParams(
+        audio_in_enabled=True,
+        audio_out_enabled=True,
+        vad_analyzer=SileroVADAnalyzer(),  # segments audio for Whisper + turn-taking
+    ),
+}
+
+
+async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
+    logger.info("Starting voice agent-assist bot")
+
+    if not NVIDIA_API_KEY:
+        raise RuntimeError("Set NVIDIA_API_KEY in your environment or .env before running.")
+
+    stt = WhisperSTTService(
+        settings=WhisperSTTService.Settings(
+            model=map_whisper_model(WHISPER_MODEL_SIZE),
+            language=Language.AR,
+        ),
+    )
+
+    llm = NvidiaLLMService(
+        api_key=NVIDIA_API_KEY,
+        settings=NvidiaLLMService.Settings(model=NVIDIA_MODEL, temperature=0.3),
+    )
+
+    tts = EdgeTTSService(voice=TTS_VOICE)
+
+    context = LLMContext(messages=[{"role": "system", "content": SYSTEM_PROMPT}])
+    kb = KBRetrievalProcessor(context, top_k=TOP_K_RESULTS)
+    user_aggregator, assistant_aggregator = LLMContextAggregatorPair(
+        context,
+        user_params=LLMUserAggregatorParams(vad_analyzer=SileroVADAnalyzer()),
+    )
+
+    pipeline = Pipeline(
+        [
+            transport.input(),
+            stt,
+            kb,               # retrieve + inject KB context on each transcription
+            user_aggregator,
+            llm,
+            tts,
+            transport.output(),
+            assistant_aggregator,
+        ]
+    )
+
+    worker = PipelineWorker(
+        pipeline,
+        params=PipelineParams(enable_metrics=True, enable_usage_metrics=True),
+        idle_timeout_secs=runner_args.pipeline_idle_timeout_secs,
+    )
+
+    @transport.event_handler("on_client_connected")
+    async def on_client_connected(transport, client):
+        logger.info("Client connected")
+        context.add_message(
+            {"role": "developer", "content": "رحّب بالموظف بجملة قصيرة واطلب منه يقولك مشكلة العميل."}
+        )
+        await worker.queue_frames([LLMRunFrame()])
+
+    @transport.event_handler("on_client_disconnected")
+    async def on_client_disconnected(transport, client):
+        logger.info("Client disconnected")
+        await worker.cancel()
+
+    runner = WorkerRunner(handle_sigint=runner_args.handle_sigint)
+    await runner.add_workers(worker)
+    await runner.run()
+
+
+async def bot(runner_args: RunnerArguments):
+    """Entry point discovered by `pipecat.runner.run:main`."""
+    setup_logging()
+    ingest_knowledge_base(force_rebuild=False)  # builds the FAISS index on first run
+    transport = await create_transport(runner_args, transport_params)
+    await run_bot(transport, runner_args)
+
+
+if __name__ == "__main__":
+    from pipecat.runner.run import main
+
+    main()
