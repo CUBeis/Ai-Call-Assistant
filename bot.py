@@ -10,6 +10,10 @@ for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
         _stream.reconfigure(encoding="utf-8")
 
+# The heavy imports below (torch / scipy / faster-whisper) take ~30-60s to load
+# on the first run; print an early heartbeat so the terminal isn't silent.
+print("Loading the voice bot… first start can take ~30-60s. Wait for '🚀 Bot ready!'.", flush=True)
+
 from dotenv import load_dotenv
 from loguru import logger
 
