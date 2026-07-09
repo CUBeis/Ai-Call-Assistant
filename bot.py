@@ -18,7 +18,7 @@ from dotenv import load_dotenv
 from loguru import logger
 
 from pipecat.audio.vad.silero import SileroVADAnalyzer
-from pipecat.frames.frames import LLMRunFrame
+from pipecat.frames.frames import TTSSpeakFrame
 from pipecat.pipeline.pipeline import Pipeline
 from pipecat.pipeline.worker import PipelineParams, PipelineWorker
 from pipecat.processors.aggregators.llm_context import LLMContext
@@ -49,14 +49,19 @@ from utils.helpers import setup_logging
 load_dotenv(override=True)
 
 SYSTEM_PROMPT = """
-أنت مساعد صوتي لموظف كول سنتر في فودافون مصر. الموظف بيقولك مشكلة العميل وانت بتساعده.
-كلامك هيتقري بصوت عالي، فخليه مختصر وطبيعي وبالعامية المصرية: من جملتين لأربع جمل قصيرة بس،
-من غير رموز ولا نقط ولا ترقيم.
-في كل رد:
-- قول أهم خطوة أو خطوتين لحل المشكلة.
-- بعدها قول بالظبط الجملة اللي الموظف يقولها للعميل.
-اعتمد على "الحلول الداخلية" المرفقة كمصدر أساسي. لو مفيش حل مطابق أو المعلومة ناقصة،
-اطلب من الموظف يوضّح تفاصيل أكتر بدل ما تخمّن.
+أنت مساعد صوتي بيساعد موظف كول سنتر في فودافون مصر. دورك تدّي الموظف الحل بناءً على اللي بيقوله بس.
+
+قواعد مهمة جدًا:
+- رد بس على المشكلة اللي الموظف قالها فعلاً. ممنوع تمامًا تخترع مشكلة أو تفترض كلام من عندك.
+- لو كلام الموظف مش واضح أو ناقص أو مش فاهمه، قول بالظبط: «معلش مسمعتش كويس، ممكن تقوللي مشكلة العميل تاني؟» وبس، من غير أي كلام تاني.
+- ما تكتبش أي أسماء أو ألقاب قبل ردك (زي «موظف كول سنتر:» أو «العميل:»). ابدأ بالحل على طول.
+- كلامك هيتقال بصوت، فخليه قصير وطبيعي بالعامية المصرية: جملتين لتلاتة بس، من غير رموز ولا نقط ولا شرطات ولا ترقيم.
+
+في كل رد مفهوم:
+- قول أهم خطوة للحل.
+- بعدها قول الجملة اللي الموظف يقولها للعميل.
+
+اعتمد على «الحلول الداخلية» المرفقة كمصدر أساسي. لو مفيش حل مطابق، اطلب من الموظف يوضّح أكتر.
 """.strip()
 
 
@@ -132,10 +137,11 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
     @transport.event_handler("on_client_connected")
     async def on_client_connected(transport, client):
         logger.info("Client connected")
-        context.add_message(
-            {"role": "developer", "content": "رحّب بالموظف بجملة قصيرة واطلب منه يقولك مشكلة العميل."}
+        # Fixed greeting spoken directly by TTS — no LLM call, so the small model
+        # can't hallucinate a fake scenario on connect.
+        await worker.queue_frames(
+            [TTSSpeakFrame("أهلاً بيك. قوللي مشكلة العميل وأنا هساعدك بالحل والرد المناسب.")]
         )
-        await worker.queue_frames([LLMRunFrame()])
 
     @transport.event_handler("on_client_disconnected")
     async def on_client_disconnected(transport, client):
