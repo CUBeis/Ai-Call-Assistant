@@ -37,6 +37,10 @@ from pipecat.workers.runner import WorkerRunner
 from config import (
     DEEPGRAM_API_KEY,
     DEEPGRAM_MODEL,
+    HAMSA_API_KEY,
+    HAMSA_AUTH_SCHEME,
+    HAMSA_DIALECT,
+    HAMSA_SPEAKER,
     NVIDIA_API_KEY,
     NVIDIA_MODEL,
     STT_LANGUAGE,
@@ -103,6 +107,23 @@ def build_stt():
     )
 
 
+def build_tts():
+    """Hamsa TTS when a key is set (natural Egyptian voice); else free edge-tts."""
+    if HAMSA_API_KEY:
+        from pipecat_ext.hamsa_tts import HamsaTTSService
+
+        logger.info(f"TTS: Hamsa (speaker={HAMSA_SPEAKER}, dialect={HAMSA_DIALECT})")
+        return HamsaTTSService(
+            api_key=HAMSA_API_KEY,
+            speaker=HAMSA_SPEAKER,
+            dialect=HAMSA_DIALECT,
+            auth_scheme=HAMSA_AUTH_SCHEME,
+        )
+
+    logger.info(f"TTS: edge-tts (voice={TTS_VOICE})")
+    return EdgeTTSService(voice=TTS_VOICE)
+
+
 # Deferred so transport params are built only when the transport is selected at runtime.
 transport_params = {
     "webrtc": lambda: TransportParams(
@@ -126,7 +147,7 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
         settings=NvidiaLLMService.Settings(model=NVIDIA_MODEL, temperature=0.3),
     )
 
-    tts = EdgeTTSService(voice=TTS_VOICE)
+    tts = build_tts()
 
     context = LLMContext(messages=[{"role": "system", "content": SYSTEM_PROMPT}])
     kb = KBRetrievalProcessor(context, top_k=TOP_K_RESULTS)

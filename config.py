@@ -43,8 +43,13 @@ WHISPER_MODEL_SIZE = os.getenv("WHISPER_MODEL_SIZE", "base")
 NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "")
 NVIDIA_MODEL = os.getenv("NVIDIA_MODEL", "meta/llama-3.1-8b-instruct")
 
-# Text-to-speech: free Microsoft edge-tts. Egyptian-Arabic voices:
-# ar-EG-SalmaNeural (female) | ar-EG-ShakirNeural (male)
+# Text-to-speech. If HAMSA_API_KEY is set, the bot uses Hamsa (tryhamsa.com) for
+# a natural Egyptian-Arabic voice; otherwise it falls back to free edge-tts.
+HAMSA_API_KEY = os.getenv("HAMSA_API_KEY", "")
+HAMSA_SPEAKER = os.getenv("HAMSA_SPEAKER", "Mariam")  # Egyptian: Mariam (f) / Samir (m)
+HAMSA_DIALECT = os.getenv("HAMSA_DIALECT", "egy")
+HAMSA_AUTH_SCHEME = os.getenv("HAMSA_AUTH_SCHEME", "Bearer")  # or "Token" if Bearer 401s
+# edge-tts fallback voice: ar-EG-SalmaNeural (female) | ar-EG-ShakirNeural (male)
 TTS_VOICE = os.getenv("TTS_VOICE", "ar-EG-SalmaNeural")
 
 TOP_K_RESULTS = int(os.getenv("TOP_K_RESULTS", "3"))
