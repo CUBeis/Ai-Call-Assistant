@@ -2,6 +2,14 @@
 
 from __future__ import annotations
 
+import sys
+
+# Windows consoles default to cp1252, which can't encode the emoji Pipecat's
+# runner prints at startup — force UTF-8 so `python bot.py` doesn't crash.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8")
+
 from dotenv import load_dotenv
 from loguru import logger
 
