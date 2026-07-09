@@ -28,7 +28,7 @@ grounded in that knowledge, so the reply is relevant and in natural عامية �
 ## 🎬 Demo
 
 <p align="center">
-  <a href="docs/assets/demo.mp4" title="Watch the demo video">
+  <a href="https://github.com/user-attachments/assets/9b13229c-672e-465e-b95c-25c366dd79c1" title="Watch the demo video">
     <img src="docs/assets/screenshot-call.png" alt="Watch the demo — speak an Arabic issue, get coached back by voice" width="820">
   </a>
 </p>
