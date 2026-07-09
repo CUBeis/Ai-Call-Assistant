@@ -48,7 +48,7 @@ NVIDIA_MODEL = os.getenv("NVIDIA_MODEL", "meta/llama-3.1-8b-instruct")
 HAMSA_API_KEY = os.getenv("HAMSA_API_KEY", "")
 HAMSA_SPEAKER = os.getenv("HAMSA_SPEAKER", "Mariam")  # Egyptian: Mariam (f) / Samir (m)
 HAMSA_DIALECT = os.getenv("HAMSA_DIALECT", "egy")
-HAMSA_AUTH_SCHEME = os.getenv("HAMSA_AUTH_SCHEME", "Bearer")  # or "Token" if Bearer 401s
+HAMSA_AUTH_SCHEME = os.getenv("HAMSA_AUTH_SCHEME", "Token")  # Hamsa uses "Token <key>"
 # edge-tts fallback voice: ar-EG-SalmaNeural (female) | ar-EG-ShakirNeural (male)
 TTS_VOICE = os.getenv("TTS_VOICE", "ar-EG-SalmaNeural")
 
