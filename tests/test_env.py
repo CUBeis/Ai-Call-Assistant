@@ -18,6 +18,7 @@ def test_pipecat_imports_resolve():
     from pipecat.frames.frames import TranscriptionFrame  # noqa: F401
     from pipecat.services.nvidia.llm import NvidiaLLMService  # noqa: F401
     from pipecat.services.whisper.stt import Model, WhisperSTTService  # noqa: F401
+    from pipecat.services.deepgram.stt import DeepgramSTTService  # noqa: F401
     from pipecat.services.tts_service import TTSService  # noqa: F401
     from pipecat.audio.vad.silero import SileroVADAnalyzer  # noqa: F401
 

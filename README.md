@@ -7,7 +7,7 @@ retrieves internal solutions from a FAISS knowledge base, and **speaks back** co
 
 ## Stack
 - **UI/transport:** Pipecat SmallWebRTC (browser, no accounts)
-- **STT:** local Whisper (`faster-whisper`, CPU) — Arabic
+- **STT:** Deepgram cloud (`nova-2`, Arabic — free tier) when `DEEPGRAM_API_KEY` is set; else local Whisper (`faster-whisper`, CPU) as a fallback. Deepgram is strongly recommended — CPU Whisper is weak/slow for Egyptian Arabic.
 - **RAG:** FAISS + `all-MiniLM-L6-v2` over `data/knowledge_base.json`
 - **LLM:** NVIDIA NIM `meta/llama-3.1-8b-instruct` (OpenAI-compatible, free; fast enough for live voice)
 - **TTS:** Microsoft `edge-tts` — `ar-EG-SalmaNeural` (free, no key)
@@ -15,6 +15,8 @@ retrieves internal solutions from a FAISS knowledge base, and **speaks back** co
 ## Prerequisites
 - Python 3.13
 - An NVIDIA NIM API key from https://build.nvidia.com/ (free). No system FFmpeg needed.
+- Recommended: a free Deepgram API key from https://console.deepgram.com/ for accurate Arabic STT
+  (without it the bot falls back to local Whisper, which is weak for Egyptian Arabic).
 
 ## Setup
 ```bash
@@ -40,7 +42,8 @@ microphone, and start talking. Say a customer's issue in Egyptian Arabic (e.g. �
 ## Configuration (`.env`)
 | Variable | Default | Notes |
 |---|---|---|
-| `NVIDIA_API_KEY` | — | required |
+| `NVIDIA_API_KEY` | — | required (LLM) |
+| `DEEPGRAM_API_KEY` | — | recommended; enables accurate Arabic STT (else local Whisper) |
 | `NVIDIA_MODEL` | `meta/llama-3.1-8b-instruct` | any NIM model id; big models (GLM-5.2, llama-3.3-70b) are too slow for live voice on the free tier |
 | `TTS_VOICE` | `ar-EG-SalmaNeural` | or `ar-EG-ShakirNeural` (male) |
 | `WHISPER_MODEL_SIZE` | `base` | `tiny` is faster, `small`+ more accurate |

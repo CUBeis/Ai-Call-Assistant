@@ -22,8 +22,13 @@ FAISS_METADATA_PATH = INDEX_DIR / "kb_meta.json"
 
 EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
-# Speech-to-text: local faster-whisper via Pipecat. One of:
-# tiny | base | small | medium | large | large_v3_turbo | distil_large_v2
+# Speech-to-text. If DEEPGRAM_API_KEY is set, the bot uses Deepgram (far better
+# Arabic, ~1s); otherwise it falls back to local faster-whisper on CPU (weak for
+# Egyptian Arabic). Get a free Deepgram key at https://console.deepgram.com/ .
+DEEPGRAM_API_KEY = os.getenv("DEEPGRAM_API_KEY", "")
+DEEPGRAM_MODEL = os.getenv("DEEPGRAM_MODEL", "nova-2")
+STT_LANGUAGE = os.getenv("STT_LANGUAGE", "ar")
+# Local Whisper fallback size: tiny | base | small | medium | large | large_v3_turbo
 WHISPER_MODEL_SIZE = os.getenv("WHISPER_MODEL_SIZE", "base")
 
 # LLM: NVIDIA NIM (OpenAI-compatible). Do not commit the key.

@@ -35,8 +35,11 @@ from pipecat.transports.base_transport import BaseTransport, TransportParams
 from pipecat.workers.runner import WorkerRunner
 
 from config import (
+    DEEPGRAM_API_KEY,
+    DEEPGRAM_MODEL,
     NVIDIA_API_KEY,
     NVIDIA_MODEL,
+    STT_LANGUAGE,
     TOP_K_RESULTS,
     TTS_VOICE,
     WHISPER_MODEL_SIZE,
@@ -74,6 +77,32 @@ def map_whisper_model(size: str) -> Model:
         return Model.BASE
 
 
+def build_stt():
+    """Deepgram STT when a key is set (far better Arabic, ~1s); else local Whisper.
+
+    Local faster-whisper is pinned to CPU/int8 because ctranslate2's default
+    device tries to load CUDA libs (cublas64_12.dll) even without CUDA.
+    """
+    if DEEPGRAM_API_KEY:
+        from pipecat.services.deepgram.stt import DeepgramSTTService
+
+        logger.info(f"STT: Deepgram (model={DEEPGRAM_MODEL}, language={STT_LANGUAGE})")
+        return DeepgramSTTService(
+            api_key=DEEPGRAM_API_KEY,
+            settings=DeepgramSTTService.Settings(model=DEEPGRAM_MODEL, language=STT_LANGUAGE),
+        )
+
+    logger.info(f"STT: local Whisper (size={WHISPER_MODEL_SIZE}, cpu/int8)")
+    return WhisperSTTService(
+        device="cpu",
+        compute_type="int8",
+        settings=WhisperSTTService.Settings(
+            model=map_whisper_model(WHISPER_MODEL_SIZE),
+            language=Language.AR,
+        ),
+    )
+
+
 # Deferred so transport params are built only when the transport is selected at runtime.
 transport_params = {
     "webrtc": lambda: TransportParams(
@@ -90,16 +119,7 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
     if not NVIDIA_API_KEY:
         raise RuntimeError("Set NVIDIA_API_KEY in your environment or .env before running.")
 
-    # Force CPU + int8: ctranslate2's default device tries to load CUDA libs
-    # (cublas64_12.dll) even on machines without CUDA, which crashes transcription.
-    stt = WhisperSTTService(
-        device="cpu",
-        compute_type="int8",
-        settings=WhisperSTTService.Settings(
-            model=map_whisper_model(WHISPER_MODEL_SIZE),
-            language=Language.AR,
-        ),
-    )
+    stt = build_stt()
 
     llm = NvidiaLLMService(
         api_key=NVIDIA_API_KEY,
