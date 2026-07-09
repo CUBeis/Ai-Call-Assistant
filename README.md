@@ -1,3 +1,5 @@
+
+
 <h1 align="center">🎧 AI Call-Center Assistant — Voice Edition</h1>
 
 <p align="center">
@@ -31,7 +33,7 @@ grounded in that knowledge, so the reply is relevant and in natural عامية �
   </a>
 </p>
 
-<p align="center"><b>▶️ <a href="docs/assets/demo.mp4">Watch the demo video</a></b> — the agent speaks a customer's issue in Egyptian Arabic; the assistant transcribes it, searches the knowledge base, and speaks back the fix.</p>
+<p align="center"><b>▶️ <a href="https://github.com/user-attachments/assets/9b13229c-672e-465e-b95c-25c366dd79c1">Watch the demo video</a></b> — the agent speaks a customer's issue in Egyptian Arabic; the assistant transcribes it, searches the knowledge base, and speaks back the fix.</p>
 
 > **Example turn** — the agent says «العميل بيقول النت بطيء جدا من امبارح», and ~2–3s later the
 > assistant speaks back: «تأكد إن الراوتر شغال كويس، وخلينا نجرب نعمل restart للراوتر الأول ونشوف
