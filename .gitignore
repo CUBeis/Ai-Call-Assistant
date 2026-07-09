@@ -1,7 +1,31 @@
-.venv/
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets & local config (never commit real keys)
 .env
+.env.local
+.env.*.local
 .streamlit/secrets.toml
+
+# Generated data & runtime artifacts
 data/faiss_index/
 logs/
+
+# Superpowers / SDD scratch
+.superpowers/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
