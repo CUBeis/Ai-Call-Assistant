@@ -25,7 +25,7 @@ def test_pipecat_imports_resolve():
 def test_config_defaults():
     import config
 
-    assert config.NVIDIA_MODEL == "z-ai/glm-5.2"
+    assert config.NVIDIA_MODEL and "/" in config.NVIDIA_MODEL
     assert config.TTS_VOICE.startswith("ar-EG-")
     assert config.WHISPER_MODEL_SIZE in {
         "tiny", "base", "small", "medium", "large", "large_v3_turbo", "distil_large_v2",

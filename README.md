@@ -9,7 +9,7 @@ retrieves internal solutions from a FAISS knowledge base, and **speaks back** co
 - **UI/transport:** Pipecat SmallWebRTC (browser, no accounts)
 - **STT:** local Whisper (`faster-whisper`, CPU) — Arabic
 - **RAG:** FAISS + `all-MiniLM-L6-v2` over `data/knowledge_base.json`
-- **LLM:** NVIDIA NIM `z-ai/glm-5.2` (OpenAI-compatible, free credits)
+- **LLM:** NVIDIA NIM `meta/llama-3.1-8b-instruct` (OpenAI-compatible, free; fast enough for live voice)
 - **TTS:** Microsoft `edge-tts` — `ar-EG-SalmaNeural` (free, no key)
 
 ## Prerequisites
@@ -41,7 +41,7 @@ microphone, and start talking. Say a customer's issue in Egyptian Arabic (e.g. �
 | Variable | Default | Notes |
 |---|---|---|
 | `NVIDIA_API_KEY` | — | required |
-| `NVIDIA_MODEL` | `z-ai/glm-5.2` | any NIM model id |
+| `NVIDIA_MODEL` | `meta/llama-3.1-8b-instruct` | any NIM model id; big models (GLM-5.2, llama-3.3-70b) are too slow for live voice on the free tier |
 | `TTS_VOICE` | `ar-EG-SalmaNeural` | or `ar-EG-ShakirNeural` (male) |
 | `WHISPER_MODEL_SIZE` | `base` | `tiny` is faster, `small`+ more accurate |
 

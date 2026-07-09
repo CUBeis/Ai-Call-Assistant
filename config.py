@@ -27,8 +27,11 @@ EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 WHISPER_MODEL_SIZE = os.getenv("WHISPER_MODEL_SIZE", "base")
 
 # LLM: NVIDIA NIM (OpenAI-compatible). Do not commit the key.
+# Default is a small, fast model: on NVIDIA's free tier, large models (e.g.
+# z-ai/glm-5.2, llama-3.3-70b) queue for tens of seconds — too slow for live
+# voice. Grounded by the KB, the 8B model gives good Egyptian-Arabic coaching.
 NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "")
-NVIDIA_MODEL = os.getenv("NVIDIA_MODEL", "z-ai/glm-5.2")
+NVIDIA_MODEL = os.getenv("NVIDIA_MODEL", "meta/llama-3.1-8b-instruct")
 
 # Text-to-speech: free Microsoft edge-tts. Egyptian-Arabic voices:
 # ar-EG-SalmaNeural (female) | ar-EG-ShakirNeural (male)
