@@ -26,8 +26,9 @@ EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 # Arabic, ~1s); otherwise it falls back to local faster-whisper on CPU (weak for
 # Egyptian Arabic). Get a free Deepgram key at https://console.deepgram.com/ .
 DEEPGRAM_API_KEY = os.getenv("DEEPGRAM_API_KEY", "")
-DEEPGRAM_MODEL = os.getenv("DEEPGRAM_MODEL", "nova-2")
-STT_LANGUAGE = os.getenv("STT_LANGUAGE", "ar")
+# nova-3-general supports Arabic streaming (nova-2 does NOT); ar-EG = Egyptian.
+DEEPGRAM_MODEL = os.getenv("DEEPGRAM_MODEL", "nova-3-general")
+STT_LANGUAGE = os.getenv("STT_LANGUAGE", "ar-EG")
 # Local Whisper fallback size: tiny | base | small | medium | large | large_v3_turbo
 WHISPER_MODEL_SIZE = os.getenv("WHISPER_MODEL_SIZE", "base")
 
