@@ -7,8 +7,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/CUBeis/Ai-Call-Assistant-/actions/workflows/ci.yml">
-    <img src="https://github.com/CUBeis/Ai-Call-Assistant-/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/CUBeis/Ai-Call-Assistant/actions/workflows/ci.yml">
+    <img src="https://github.com/CUBeis/Ai-Call-Assistant/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.13-blue.svg" alt="Python 3.13">
   <img src="https://img.shields.io/badge/Pipecat-1.5.0-6f42c1" alt="Pipecat 1.5.0">
   <img src="https://img.shields.io/badge/LLM-NVIDIA%20NIM-76b900" alt="NVIDIA NIM">
@@ -92,8 +92,8 @@ sequenceDiagram
 
 ### Setup
 ```bash
-git clone https://github.com/CUBeis/Ai-Call-Assistant-.git
-cd Ai-Call-Assistant-
+git clone https://github.com/CUBeis/Ai-Call-Assistant.git
+cd Ai-Call-Assistant
 
 python -m venv .venv
 # Windows:
