@@ -41,7 +41,7 @@ class HamsaTTSService(TTSService):
         api_key: str,
         speaker: str = "Mariam",
         dialect: str = "egy",
-        auth_scheme: str = "Bearer",
+        auth_scheme: str = "Token",
         settings: Settings | None = None,
         **kwargs,
     ):

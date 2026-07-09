@@ -19,10 +19,12 @@ INDEX_DIR = BASE_DIR / "data" / "faiss_index"
 KNOWLEDGE_BASE_PATH = DATA_DIR / "knowledge_base.json"
 FAISS_INDEX_PATH = INDEX_DIR / "kb.index"
 FAISS_METADATA_PATH = INDEX_DIR / "kb_meta.json"
+FAISS_INFO_PATH = INDEX_DIR / "kb_info.json"  # embedding model + KB signature, for auto-rebuild
 
 # Multilingual retriever for Arabic KB search. e5 models need "query:"/"passage:"
-# prefixes; set both prefixes empty if you switch to a non-e5 model.
-EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME", "intfloat/multilingual-e5-base")
+# prefixes; set both prefixes empty if you switch to a non-e5 model. e5-small is
+# ~470MB (loads reliably on modest machines); e5-base is more accurate but ~1.1GB.
+EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME", "intfloat/multilingual-e5-small")
 EMBEDDING_QUERY_PREFIX = os.getenv("EMBEDDING_QUERY_PREFIX", "query: ")
 EMBEDDING_PASSAGE_PREFIX = os.getenv("EMBEDDING_PASSAGE_PREFIX", "passage: ")
 

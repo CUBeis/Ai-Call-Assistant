@@ -13,8 +13,8 @@ env/
 
 # Secrets & local config (never commit real keys)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 .streamlit/secrets.toml
 
 # Generated data & runtime artifacts

@@ -1,4 +1,8 @@
-"""Real-time voice agent-assist bot (Pipecat + NVIDIA GLM-5.2 + edge-tts)."""
+"""Real-time voice agent-assist bot.
+
+Pipecat pipeline: WebRTC ⟶ STT (Deepgram / Whisper) ⟶ FAISS RAG ⟶ NVIDIA NIM LLM
+⟶ TTS (edge-tts / Hamsa) ⟶ WebRTC.
+"""
 
 from __future__ import annotations
 

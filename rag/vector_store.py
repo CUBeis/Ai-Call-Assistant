@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from functools import lru_cache
 from pathlib import Path
@@ -15,10 +16,22 @@ from config import (
     EMBEDDING_MODEL_NAME,
     EMBEDDING_PASSAGE_PREFIX,
     FAISS_INDEX_PATH,
+    FAISS_INFO_PATH,
     FAISS_METADATA_PATH,
     INDEX_DIR,
 )
 from utils.helpers import ensure_directory
+
+
+def _kb_signature(knowledge_base: list[dict[str, Any]]) -> dict[str, Any]:
+    """Fingerprint of the embedding model + KB content, so the index auto-rebuilds
+    whenever either changes (e.g. an in-place upgrade or a KB edit)."""
+    raw = json.dumps(knowledge_base, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    return {
+        "embedding_model": EMBEDDING_MODEL_NAME,
+        "count": len(knowledge_base),
+        "kb_sha1": hashlib.sha1(raw).hexdigest(),
+    }
 
 
 @lru_cache(maxsize=1)
@@ -61,9 +74,25 @@ def build_and_save_index(knowledge_base: list[dict[str, Any]]) -> None:
     with Path(FAISS_METADATA_PATH).open("w", encoding="utf-8") as file:
         json.dump(metadata, file, ensure_ascii=False, indent=2)
 
+    with Path(FAISS_INFO_PATH).open("w", encoding="utf-8") as file:
+        json.dump(_kb_signature(knowledge_base), file, ensure_ascii=False)
+
 
 def index_exists() -> bool:
     return FAISS_INDEX_PATH.exists() and FAISS_METADATA_PATH.exists()
+
+
+def index_is_current(knowledge_base: list[dict[str, Any]]) -> bool:
+    """True only if the on-disk index was built with the current embedding model
+    and the current KB content — otherwise it must be rebuilt."""
+    if not index_exists() or not FAISS_INFO_PATH.exists():
+        return False
+    try:
+        with Path(FAISS_INFO_PATH).open(encoding="utf-8") as file:
+            info = json.load(file)
+    except (OSError, json.JSONDecodeError):
+        return False
+    return info == _kb_signature(knowledge_base)
 
 
 def load_index_and_metadata() -> tuple[faiss.Index, list[dict[str, Any]]]:

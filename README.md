@@ -130,7 +130,7 @@ All via `.env` (see [`.env.example`](.env.example)):
 | `WHISPER_MODEL_SIZE` | `base` | Local STT fallback size |
 | `HAMSA_API_KEY` | — | Optional — premium Egyptian TTS voice (else edge-tts) |
 | `TTS_VOICE` | `ar-EG-SalmaNeural` | edge-tts voice (`ar-EG-ShakirNeural` for male) |
-| `EMBEDDING_MODEL_NAME` | `intfloat/multilingual-e5-base` | Multilingual retriever for the KB |
+| `EMBEDDING_MODEL_NAME` | `intfloat/multilingual-e5-small` | Multilingual retriever for the KB (`e5-base` is more accurate but ~1.1 GB) |
 
 ## 📚 Knowledge base
 
@@ -198,7 +198,7 @@ tests/                     # pytest suite
 [Pipecat](https://github.com/pipecat-ai/pipecat) · [NVIDIA NIM](https://build.nvidia.com/) ·
 [Deepgram](https://deepgram.com/) · [edge-tts](https://github.com/rany2/edge-tts) ·
 [Hamsa](https://tryhamsa.com/) · [FAISS](https://github.com/facebookresearch/faiss) ·
-[sentence-transformers (e5)](https://huggingface.co/intfloat/multilingual-e5-base) · Python 3.13
+[sentence-transformers (e5)](https://huggingface.co/intfloat/multilingual-e5-small) · Python 3.13
 
 ## 🙏 Acknowledgements
 
