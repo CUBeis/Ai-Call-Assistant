@@ -3,7 +3,15 @@
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent
+
+# Load .env (next to this file) BEFORE reading any settings below, so values
+# apply regardless of import order or the current working directory. Without
+# this, importing config before load_dotenv() ran captured empty values.
+load_dotenv(BASE_DIR / ".env")
+
 DATA_DIR = BASE_DIR / "data"
 LOG_DIR = BASE_DIR / "logs"
 INDEX_DIR = BASE_DIR / "data" / "faiss_index"
