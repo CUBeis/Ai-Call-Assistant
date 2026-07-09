@@ -85,7 +85,11 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
     if not NVIDIA_API_KEY:
         raise RuntimeError("Set NVIDIA_API_KEY in your environment or .env before running.")
 
+    # Force CPU + int8: ctranslate2's default device tries to load CUDA libs
+    # (cublas64_12.dll) even on machines without CUDA, which crashes transcription.
     stt = WhisperSTTService(
+        device="cpu",
+        compute_type="int8",
         settings=WhisperSTTService.Settings(
             model=map_whisper_model(WHISPER_MODEL_SIZE),
             language=Language.AR,
