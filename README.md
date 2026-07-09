@@ -26,10 +26,12 @@ grounded in that knowledge, so the reply is relevant and in natural عامية �
 ## 🎬 Demo
 
 <p align="center">
-  <img src="docs/assets/demo.gif" alt="Live demo — speak a customer issue in Arabic, get coached back by voice" width="820">
+  <a href="docs/assets/demo.mp4" title="Watch the demo video">
+    <img src="docs/assets/screenshot-call.png" alt="Watch the demo — speak an Arabic issue, get coached back by voice" width="820">
+  </a>
 </p>
 
-<p align="center"><sub>▶️ Add your own recording at <code>docs/assets/demo.gif</code> — see <a href="docs/assets/README.md">docs/assets</a>.</sub></p>
+<p align="center"><b>▶️ <a href="docs/assets/demo.mp4">Watch the demo video</a></b> — the agent speaks a customer's issue in Egyptian Arabic; the assistant transcribes it, searches the knowledge base, and speaks back the fix.</p>
 
 > **Example turn** — the agent says «العميل بيقول النت بطيء جدا من امبارح», and ~2–3s later the
 > assistant speaks back: «تأكد إن الراوتر شغال كويس، وخلينا نجرب نعمل restart للراوتر الأول ونشوف
